@@ -41,7 +41,7 @@
             color: #ffffff;
             font-size: 14px;
         }
-        button {
+        .buton-shto {
             margin-top: 16px;
             width: 100%;
             padding: 12px;
@@ -53,7 +53,7 @@
             font-weight: bold;
             cursor: pointer;
         }
-        button:hover {
+        .buton-shto:hover {
             background-color: #237032;
         }
         .karta-bari {
@@ -71,13 +71,27 @@
             margin: 5px 0;
             font-size: 14px;
         }
+        .buton-fshi {
+            margin-top: 12px;
+            padding: 8px 14px;
+            background-color: #c92a2a;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .buton-fshi:hover {
+            background-color: #a61e1e;
+        }
     </style>
 </head>
 <body>
 
     <div class="kontejner">
         <h1>Farmaci Digjitale</h1>
-        <p>Bazë informative për barna dhe farmaci (demonstrim).</p>
+        <p>Bazë informative për barna dhe farmaci (ruhet automatikisht në këtë shfletues).</p>
 
         <form id="formaBarit">
             <label for="emri">Emri i barit</label>
@@ -98,40 +112,93 @@
             <label for="kunderindikacionet">Kundërindikacionet</label>
             <textarea id="kunderindikacionet" rows="2" required placeholder="Kundërindikacionet dhe paralajmërimet..."></textarea>
 
-            <button type="submit">Shto barin në listë</button>
+            <button type="submit" class="buton-shto">Shto barin në listë</button>
         </form>
 
         <div id="listaBarnave"></div>
     </div>
 
     <script>
+        const CELESI_RUAJTJES = "farmaci_digjitale_barna_v1";
         const forma = document.getElementById("formaBarit");
         const lista = document.getElementById("listaBarnave");
+
+        function lexoBarnat() {
+            const teDhenat = localStorage.getItem(CELESI_RUAJTJES);
+            return teDhenat ? JSON.parse(teDhenat) : [];
+        }
+
+        function ruajBarnat(barnat) {
+            localStorage.setItem(CELESI_RUAJTJES, JSON.stringify(barnat));
+        }
+
+        function shfaqBarnat() {
+            const barnat = lexoBarnat();
+            lista.innerHTML = "";
+
+            barnat.forEach((bari) => {
+                const karta = document.createElement("div");
+                karta.className = "karta-bari";
+
+                const titulli = document.createElement("h3");
+                titulli.textContent = bari.emri;
+
+                const pPerberesi = document.createElement("p");
+                pPerberesi.innerHTML = "<strong>Përbërësi aktiv:</strong> ";
+                pPerberesi.append(bari.perberesi);
+
+                const pForma = document.createElement("p");
+                pForma.innerHTML = "<strong>Forma farmaceutike:</strong> ";
+                pForma.append(bari.forma);
+
+                const pPerdormi = document.createElement("p");
+                pPerdormi.innerHTML = "<strong>Përdorimi:</strong> ";
+                pPerdormi.append(bari.perdormi);
+
+                const pDozimi = document.createElement("p");
+                pDozimi.innerHTML = "<strong>Dozimi sipas burimeve profesionale:</strong> ";
+                pDozimi.append(bari.dozimi);
+
+                const pKunder = document.createElement("p");
+                pKunder.innerHTML = "<strong>Kundërindikacionet:</strong> ";
+                pKunder.append(bari.kunderindikacionet);
+
+                const butonFshi = document.createElement("button");
+                butonFshi.type = "button";
+                butonFshi.className = "buton-fshi";
+                butonFshi.textContent = "Fshi kartën";
+                butonFshi.addEventListener("click", function() {
+                    const teRejat = lexoBarnat().filter(item => item.id !== bari.id);
+                    ruajBarnat(teRejat);
+                    shfaqBarnat();
+                });
+
+                karta.append(titulli, pPerberesi, pForma, pPerdormi, pDozimi, pKunder, butonFshi);
+                lista.appendChild(karta);
+            });
+        }
 
         forma.addEventListener("submit", function(e) {
             e.preventDefault();
 
-            const emri = document.getElementById("emri").value.trim();
-            const perberesi = document.getElementById("perberesi").value.trim();
-            const formaFarm = document.getElementById("forma").value.trim();
-            const perdormi = document.getElementById("perdormi").value.trim();
-            const dozimi = document.getElementById("dozimi").value.trim();
-            const kunder = document.getElementById("kunderindikacionet").value.trim();
+            const bariIRi = {
+                id: Date.now().toString(),
+                emri: document.getElementById("emri").value.trim(),
+                perberesi: document.getElementById("perberesi").value.trim(),
+                forma: document.getElementById("forma").value.trim(),
+                perdormi: document.getElementById("perdormi").value.trim(),
+                dozimi: document.getElementById("dozimi").value.trim(),
+                kunderindikacionet: document.getElementById("kunderindikacionet").value.trim()
+            };
 
-            const karta = document.createElement("div");
-            karta.className = "karta-bari";
-            karta.innerHTML = `
-                <h3>${emri}</h3>
-                <p><strong>Përbërësi aktiv:</strong> ${perberesi}</p>
-                <p><strong>Forma farmaceutike:</strong> ${formaFarm}</p>
-                <p><strong>Përdorimi:</strong> ${perdormi}</p>
-                <p><strong>Dozimi sipas burimeve profesionale:</strong> ${dozimi}</p>
-                <p><strong>Kundërindikacionet:</strong> ${kunder}</p>
-            `;
-
-            lista.prepend(karta);
+            const barnat = lexoBarnat();
+            barnat.unshift(bariIRi);
+            ruajBarnat(barnat);
+            shfaqBarnat();
             forma.reset();
         });
+
+        shfaqBarnat();
     </script>
 
 </body>
