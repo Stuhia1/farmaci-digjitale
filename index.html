@@ -56,6 +56,16 @@
         .buton-shto:hover {
             background-color: #237032;
         }
+        .zona-kerkimit {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #333333;
+        }
+        .numerues-barna {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #adb5bd;
+        }
         .karta-bari {
             margin-top: 16px;
             padding: 16px;
@@ -95,13 +105,13 @@
 
         <form id="formaBarit">
             <label for="emri">Emri i barit</label>
-            <input type="text" id="emri" required placeholder="p.sh. Paracetamol">
+            <input type="text" id="emri" required placeholder="p.sh. Ibuprofen">
 
             <label for="perberesi">Përbërësi aktiv</label>
-            <input type="text" id="perberesi" required placeholder="p.sh. Paracetamolum">
+            <input type="text" id="perberesi" required placeholder="p.sh. Ibuprofen">
 
             <label for="forma">Forma farmaceutike</label>
-            <input type="text" id="forma" required placeholder="p.sh. Tabletë 500 mg">
+            <input type="text" id="forma" required placeholder="p.sh. Tabletë 400 mg">
 
             <label for="perdormi">Përdorimi</label>
             <textarea id="perdormi" rows="2" required placeholder="Indikacionet kryesore..."></textarea>
@@ -115,6 +125,12 @@
             <button type="submit" class="buton-shto">Shto barin në listë</button>
         </form>
 
+        <div class="zona-kerkimit">
+            <label for="kerkoBar">Kërko bar</label>
+            <input type="search" id="kerkoBar" placeholder="Kërko sipas emrit, përbërësit aktiv ose formës...">
+            <div id="numeruesBarna" class="numerues-barna">Duke shfaqur 0 nga 0 barna</div>
+        </div>
+
         <div id="listaBarnave"></div>
     </div>
 
@@ -122,6 +138,8 @@
         const CELESI_RUAJTJES = "farmaci_digjitale_barna_v1";
         const forma = document.getElementById("formaBarit");
         const lista = document.getElementById("listaBarnave");
+        const kerkoInput = document.getElementById("kerkoBar");
+        const numeruesEl = document.getElementById("numeruesBarna");
 
         function lexoBarnat() {
             const teDhenat = localStorage.getItem(CELESI_RUAJTJES);
@@ -133,10 +151,22 @@
         }
 
         function shfaqBarnat() {
-            const barnat = lexoBarnat();
+            const teGjithaBarnat = lexoBarnat();
+            const termi = kerkoInput.value.trim().toLowerCase();
+
+            const barnatEFiltruara = teGjithaBarnat.filter((bari) => {
+                if (!termi) return true;
+                return (
+                    bari.emri.toLowerCase().includes(termi) ||
+                    bari.perberesi.toLowerCase().includes(termi) ||
+                    bari.forma.toLowerCase().includes(termi)
+                );
+            });
+
+            numeruesEl.textContent = `Duke shfaqur ${barnatEFiltruara.length} nga ${teGjithaBarnat.length} barna`;
             lista.innerHTML = "";
 
-            barnat.forEach((bari) => {
+            barnatEFiltruara.forEach((bari) => {
                 const karta = document.createElement("div");
                 karta.className = "karta-bari";
 
@@ -197,6 +227,8 @@
             shfaqBarnat();
             forma.reset();
         });
+
+        kerkoInput.addEventListener("input", shfaqBarnat);
 
         shfaqBarnat();
     </script>
